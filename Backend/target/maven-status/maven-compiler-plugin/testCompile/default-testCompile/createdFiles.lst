@@ -1,0 +1,8 @@
+com\tourism\itinerary\planning\DestinationSelectionDivideConquerTest.class
+com\tourism\itinerary\planning\DijkstraShortestPathTest.class
+com\tourism\recommendation\scoring\BaselineRecommendationScorerTest.class
+com\tourism\itinerary\planning\DestinationSelectionDPTest.class
+com\tourism\recommendation\service\RecommendationEngineServiceTest.class
+com\tourism\evaluation\RobustnessEvaluationServiceTest.class
+com\tourism\itinerary\ItineraryServiceTest.class
+com\tourism\itinerary\planning\GreedyItineraryPlannerTest.class

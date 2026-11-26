@@ -1,0 +1,2 @@
+WOULD INSERT mongo_id=6a11e55ebf86ff0bfd207151 name=Munnar city=Munnar country=India lon=None lat=None
+SKIP invalid (no name): 6a11e670bf86ff0bfd207155

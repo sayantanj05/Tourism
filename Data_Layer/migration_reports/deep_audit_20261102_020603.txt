@@ -1,0 +1,68 @@
+================================================================================
+DEEP READ-ONLY DATABASE AUDIT
+Generated: 2026-11-02T02:05:53.316800
+================================================================================
+
+## A. Spatial Audit (read-only)
+
+addresses.geo_location: ('USER-DEFINED', 'geography', 'YES')
+  observed subtype/srid from data: no non-null rows
+  geography_columns: [('addresses', 'geo_location', 'Point', 4326)]
+  indexes: [('addresses_pkey', 'CREATE UNIQUE INDEX addresses_pkey ON public.addresses USING btree (id)', True, True)]
+destinations.geo_location: ('USER-DEFINED', 'geography', 'YES')
+  observed subtype/srid from data: no non-null rows
+  geography_columns: [('destinations', 'geo_location', 'Point', 4326)]
+  indexes: [('destinations_pkey', 'CREATE UNIQUE INDEX destinations_pkey ON public.destinations USING btree (id)', True, True), ('idx_destinations_geo', 'CREATE INDEX idx_destinations_geo ON public.destinations USING gist (geo_location)', True, True), ('idx_destinations_country', 'CREATE INDEX idx_destinations_country ON public.destinations USING btree (country)', True, True), ('idx_destinations_city', 'CREATE INDEX idx_destinations_city ON public.destinations USING btree (city)', True, True), ('destinations_mongo_id_key', 'CREATE UNIQUE INDEX destinations_mongo_id_key ON public.destinations USING btree (mongo_id)', True, True)]
+
+Nearby-destination query can use idx_destinations_geo (GiST) on destinations.geo_location.
+
+## B. MongoDB Destination Audit (read-only)
+
+Document count (estimated): 2
+
+Document 1 keys/types:
+  _id: ObjectId value_preview=6a11e55ebf86ff0bfd207151
+  name: str value_preview=Munnar
+  destination_key: str value_preview=munnar
+  location: dict value_preview={'city': 'Munnar', 'state': 'Kerala', 'country': 'India', 'c
+  description: str value_preview=Lush green tea plantations stretching across rolling hills, 
+  category: str value_preview=Nature
+  tags: list value_preview=['Hill Station', 'Tea Gardens', 'Trekking', 'Ecotourism', 'R
+  multi_tags: list value_preview=['destination', 'wiki', 'hillstation']
+  media: dict value_preview={'hero_image_url': 'https://images.unsplash.com/photo-159369
+  embedding: list value_preview=[-0.03882839, 0.08325715, -0.22405899, 0.032253377, 0.052056
+
+Document 2 keys/types:
+  _id: ObjectId value_preview=6a11e670bf86ff0bfd207155
+
+PostgreSQL destinations (id, mongo_id): []
+
+Mapping between Mongo docs and PG mongo_id/id cannot be confirmed by field names alone -> REQUIRES_APPROVAL
+
+## C. Budget Relationship Audit (read-only)
+
+budgets.trip_id: ('trip_id', 'character varying')
+trips.id: ('id', 'character varying')
+trip_instances.id: ('id', 'character varying')
+FKs on budgets/trips/trip_instances: [('trips', 'trips_destination_id_fkey', 'FOREIGN KEY (destination_id) REFERENCES destinations(id)')]
+budgets.trip_id values not matching trips.id: 0
+budgets.trip_id values not matching trip_instances.id: 0
+budgets with non-null trip_id: 0
+Relationship target unclear -> REQUIRES_APPROVAL
+
+## D. Itinerary Representation Audit (read-only)
+
+table itineraries exists: True
+table itinerary_days exists: True
+table itinerary_activities exists: True
+table trips exists: True
+table trip_instances exists: True
+trip_instances.itinerary_json type: ('oid',)
+Backend files referencing itinerary/trip_instances: DestinationController, ItineraryController, RecommendationEngineService (inspect manually).
+
+## E. Findings & Classification
+
+SAFE_TO_APPLY: none (audit-only mode; no changes made)
+REQUIRES_APPROVAL: mongo_id mapping; budgets.trip_id FK target; itinerary ownership strategy
+INFORMATIONAL: spatial types/SRID/index validity; MongoDB counts; budget orphan counts
+BLOCKED: any destructive operation

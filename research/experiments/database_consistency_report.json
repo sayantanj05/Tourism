@@ -1,0 +1,10 @@
+{
+  "pg_count": 150,
+  "mongo_count": 152,
+  "pg_not_in_mongo": [],
+  "mongo_not_in_pg": [
+    "6a11e670bf86ff0bfd207155",
+    "munnar"
+  ],
+  "intersection": 150
+}

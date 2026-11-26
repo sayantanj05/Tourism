@@ -1,0 +1,2 @@
+WOULD INSERT mongo_id=6a11e55ebf86ff0bfd207151 name=Munnar city=Munnar country=India source=location.coordinates.coordinates lon=77.0597 lat=10.0889 valid=True proposed_point=SRID=4326;POINT(77.0597 10.0889)
+SKIP invalid (no name): 6a11e670bf86ff0bfd207155

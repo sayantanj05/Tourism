@@ -1,0 +1,436 @@
+================================================================================
+SUPABASE POSTGRESQL SCHEMA
+================================================================================
+Generated: 2026-11-02T01:56:06.470313
+
+
+### TABLE: addresses
+------------------------------------------------------------
+  id | character varying | NULL:NO | DEFAULT:None
+  street_address | character varying | NULL:YES | DEFAULT:None
+  city | character varying | NULL:YES | DEFAULT:None
+  state | character varying | NULL:YES | DEFAULT:None
+  country | character varying | NULL:YES | DEFAULT:None
+  pincode | character varying | NULL:YES | DEFAULT:None
+  geo_location | USER-DEFINED | NULL:YES | DEFAULT:None
+  CONSTRAINT: addresses_pkey - PRIMARY KEY (id)
+
+### TABLE: bookings
+------------------------------------------------------------
+  id | character varying | NULL:NO | DEFAULT:None
+  traveller_id | character varying | NULL:YES | DEFAULT:None
+  destination_id | uuid | NULL:YES | DEFAULT:None
+  partner_id | character varying | NULL:YES | DEFAULT:None
+  check_in | date | NULL:NO | DEFAULT:None
+  check_out | date | NULL:NO | DEFAULT:None
+  total_amount | numeric | NULL:NO | DEFAULT:None
+  payment_status | character varying | NULL:YES | DEFAULT:'pending'::text
+  booking_date | timestamp with time zone | NULL:YES | DEFAULT:now()
+  status | text | NULL:YES | DEFAULT:'confirmed'::text
+  cancellation_reason | text | NULL:YES | DEFAULT:None
+  cancelled_at | timestamp with time zone | NULL:YES | DEFAULT:None
+  CONSTRAINT: bookings_destination_id_fkey - FOREIGN KEY (destination_id) REFERENCES destinations(id)
+  CONSTRAINT: bookings_partner_id_fkey - FOREIGN KEY (partner_id) REFERENCES users(id)
+  CONSTRAINT: bookings_payment_status_check - CHECK (((payment_status)::text = ANY (ARRAY['pending'::text, 'paid'::text, 'refunded'::text])))
+  CONSTRAINT: bookings_pkey - PRIMARY KEY (id)
+  CONSTRAINT: bookings_status_check - CHECK ((status = ANY (ARRAY['confirmed'::text, 'cancelled'::text, 'completed'::text, 'no_show'::text])))
+  CONSTRAINT: bookings_traveller_id_fkey - FOREIGN KEY (traveller_id) REFERENCES users(id)
+
+### TABLE: budgets
+------------------------------------------------------------
+  id | uuid | NULL:NO | DEFAULT:None
+  activity_expense | numeric | NULL:NO | DEFAULT:None
+  created_at | timestamp with time zone | NULL:YES | DEFAULT:None
+  currency | character varying | NULL:NO | DEFAULT:None
+  food_expense | numeric | NULL:NO | DEFAULT:None
+  stay_expense | numeric | NULL:NO | DEFAULT:None
+  total_budget | numeric | NULL:NO | DEFAULT:None
+  transport_expense | numeric | NULL:NO | DEFAULT:None
+  traveler_id | character varying | NULL:NO | DEFAULT:None
+  trip_id | character varying | NULL:YES | DEFAULT:None
+  updated_at | timestamp with time zone | NULL:YES | DEFAULT:None
+  CONSTRAINT: budgets_pkey - PRIMARY KEY (id)
+
+### TABLE: destination_categories
+------------------------------------------------------------
+  id | text | NULL:NO | DEFAULT:None
+  name | text | NULL:NO | DEFAULT:None
+  icon_url | text | NULL:YES | DEFAULT:None
+  description | text | NULL:YES | DEFAULT:None
+  created_at | timestamp with time zone | NULL:YES | DEFAULT:now()
+  CONSTRAINT: destination_categories_name_key - UNIQUE (name)
+  CONSTRAINT: destination_categories_pkey - PRIMARY KEY (id)
+
+### TABLE: destination_category_map
+------------------------------------------------------------
+  destination_id | uuid | NULL:NO | DEFAULT:None
+  category_id | text | NULL:NO | DEFAULT:None
+  CONSTRAINT: destination_category_map_category_id_fkey - FOREIGN KEY (category_id) REFERENCES destination_categories(id) ON DELETE CASCADE
+  CONSTRAINT: destination_category_map_destination_id_fkey - FOREIGN KEY (destination_id) REFERENCES destinations(id) ON DELETE CASCADE
+  CONSTRAINT: destination_category_map_pkey - PRIMARY KEY (destination_id, category_id)
+
+### TABLE: destinations
+------------------------------------------------------------
+  id | uuid | NULL:NO | DEFAULT:gen_random_uuid()
+  mongo_id | character varying | NULL:NO | DEFAULT:None
+  name | character varying | NULL:NO | DEFAULT:None
+  base_price_per_night | numeric | NULL:YES | DEFAULT:None
+  is_available | boolean | NULL:YES | DEFAULT:true
+  rating | numeric | NULL:YES | DEFAULT:0.0
+  created_at | timestamp with time zone | NULL:YES | DEFAULT:now()
+  geo_location | USER-DEFINED | NULL:YES | DEFAULT:None
+  city | text | NULL:YES | DEFAULT:None
+  country | text | NULL:YES | DEFAULT:None
+  description | text | NULL:YES | DEFAULT:None
+  CONSTRAINT: destinations_mongo_id_key - UNIQUE (mongo_id)
+  CONSTRAINT: destinations_pkey - PRIMARY KEY (id)
+
+### TABLE: feature_flags
+------------------------------------------------------------
+  id | text | NULL:NO | DEFAULT:None
+  description | text | NULL:YES | DEFAULT:None
+  is_enabled | boolean | NULL:YES | DEFAULT:false
+  enabled_for_roles | ARRAY | NULL:YES | DEFAULT:None
+  updated_by | text | NULL:YES | DEFAULT:None
+  updated_at | timestamp with time zone | NULL:YES | DEFAULT:now()
+  CONSTRAINT: feature_flags_pkey - PRIMARY KEY (id)
+  CONSTRAINT: feature_flags_updated_by_fkey - FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
+
+### TABLE: gdpr_deletion_requests
+------------------------------------------------------------
+  id | uuid | NULL:NO | DEFAULT:gen_random_uuid()
+  user_id | text | NULL:YES | DEFAULT:None
+  requested_at | timestamp with time zone | NULL:YES | DEFAULT:now()
+  status | text | NULL:YES | DEFAULT:'pending'::text
+  completed_at | timestamp with time zone | NULL:YES | DEFAULT:None
+  processed_by | text | NULL:YES | DEFAULT:None
+  CONSTRAINT: gdpr_deletion_requests_pkey - PRIMARY KEY (id)
+  CONSTRAINT: gdpr_deletion_requests_processed_by_fkey - FOREIGN KEY (processed_by) REFERENCES users(id) ON DELETE SET NULL
+  CONSTRAINT: gdpr_deletion_requests_status_check - CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'completed'::text])))
+  CONSTRAINT: gdpr_deletion_requests_user_id_fkey - FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+
+### TABLE: itineraries
+------------------------------------------------------------
+  id | uuid | NULL:NO | DEFAULT:gen_random_uuid()
+  creator_id | text | NULL:YES | DEFAULT:None
+  title | text | NULL:NO | DEFAULT:None
+  total_budget | numeric | NULL:YES | DEFAULT:None
+  is_public | boolean | NULL:YES | DEFAULT:false
+  created_at | timestamp with time zone | NULL:YES | DEFAULT:now()
+  status | text | NULL:YES | DEFAULT:'draft'::text
+  CONSTRAINT: itineraries_creator_id_fkey - FOREIGN KEY (creator_id) REFERENCES users(id) ON DELETE CASCADE
+  CONSTRAINT: itineraries_pkey - PRIMARY KEY (id)
+  CONSTRAINT: itineraries_status_check - CHECK ((status = ANY (ARRAY['draft'::text, 'active'::text, 'completed'::text, 'archived'::text])))
+
+### TABLE: itinerary_activities
+------------------------------------------------------------
+  id | uuid | NULL:NO | DEFAULT:gen_random_uuid()
+  day_id | uuid | NULL:YES | DEFAULT:None
+  destination_id | uuid | NULL:YES | DEFAULT:None
+  sequence_order | integer | NULL:NO | DEFAULT:None
+  estimated_cost | numeric | NULL:YES | DEFAULT:0.00
+  start_time | time without time zone | NULL:YES | DEFAULT:None
+  end_time | time without time zone | NULL:YES | DEFAULT:None
+  CONSTRAINT: itinerary_activities_day_id_fkey - FOREIGN KEY (day_id) REFERENCES itinerary_days(id) ON DELETE CASCADE
+  CONSTRAINT: itinerary_activities_destination_id_fkey - FOREIGN KEY (destination_id) REFERENCES destinations(id)
+  CONSTRAINT: itinerary_activities_pkey - PRIMARY KEY (id)
+
+### TABLE: itinerary_collaborators
+------------------------------------------------------------
+  itinerary_id | uuid | NULL:NO | DEFAULT:None
+  user_id | text | NULL:NO | DEFAULT:None
+  CONSTRAINT: itinerary_collaborators_itinerary_id_fkey - FOREIGN KEY (itinerary_id) REFERENCES itineraries(id) ON DELETE CASCADE
+  CONSTRAINT: itinerary_collaborators_pkey - PRIMARY KEY (itinerary_id, user_id)
+  CONSTRAINT: itinerary_collaborators_user_id_fkey - FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+
+### TABLE: itinerary_days
+------------------------------------------------------------
+  id | uuid | NULL:NO | DEFAULT:gen_random_uuid()
+  itinerary_id | uuid | NULL:YES | DEFAULT:None
+  day_number | integer | NULL:NO | DEFAULT:None
+  weather_forecast_summary | text | NULL:YES | DEFAULT:None
+  CONSTRAINT: itinerary_days_itinerary_id_day_number_key - UNIQUE (itinerary_id, day_number)
+  CONSTRAINT: itinerary_days_itinerary_id_fkey - FOREIGN KEY (itinerary_id) REFERENCES itineraries(id) ON DELETE CASCADE
+  CONSTRAINT: itinerary_days_pkey - PRIMARY KEY (id)
+
+### TABLE: notifications
+------------------------------------------------------------
+  id | uuid | NULL:NO | DEFAULT:gen_random_uuid()
+  user_id | text | NULL:NO | DEFAULT:None
+  type | text | NULL:NO | DEFAULT:None
+  channel | text | NULL:YES | DEFAULT:'in_app'::text
+  title | text | NULL:NO | DEFAULT:None
+  body | text | NULL:YES | DEFAULT:None
+  is_read | boolean | NULL:YES | DEFAULT:false
+  created_at | timestamp with time zone | NULL:YES | DEFAULT:now()
+  CONSTRAINT: notifications_channel_check - CHECK ((channel = ANY (ARRAY['push'::text, 'email'::text, 'sms'::text, 'in_app'::text])))
+  CONSTRAINT: notifications_pkey - PRIMARY KEY (id)
+  CONSTRAINT: notifications_user_id_fkey - FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+
+### TABLE: partner_applications
+------------------------------------------------------------
+  id | uuid | NULL:NO | DEFAULT:gen_random_uuid()
+  user_id | text | NULL:NO | DEFAULT:None
+  status | text | NULL:YES | DEFAULT:'pending'::text
+  rejection_reason | text | NULL:YES | DEFAULT:None
+  reviewed_by | text | NULL:YES | DEFAULT:None
+  submitted_at | timestamp with time zone | NULL:YES | DEFAULT:now()
+  reviewed_at | timestamp with time zone | NULL:YES | DEFAULT:None
+  CONSTRAINT: partner_applications_pkey - PRIMARY KEY (id)
+  CONSTRAINT: partner_applications_reviewed_by_fkey - FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL
+  CONSTRAINT: partner_applications_status_check - CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])))
+  CONSTRAINT: partner_applications_user_id_fkey - FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+
+### TABLE: partner_profiles
+------------------------------------------------------------
+  user_id | text | NULL:NO | DEFAULT:None
+  company_name | text | NULL:NO | DEFAULT:None
+  business_reg_number | text | NULL:YES | DEFAULT:None
+  commission_rate | numeric | NULL:YES | DEFAULT:10.00
+  contact_person | text | NULL:YES | DEFAULT:None
+  CONSTRAINT: partner_profiles_pkey - PRIMARY KEY (user_id)
+  CONSTRAINT: partner_profiles_user_id_fkey - FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+
+### TABLE: reviews
+------------------------------------------------------------
+  id | text | NULL:NO | DEFAULT:None
+  booking_id | text | NULL:YES | DEFAULT:None
+  traveller_id | text | NULL:YES | DEFAULT:None
+  rating | integer | NULL:YES | DEFAULT:None
+  comment | text | NULL:YES | DEFAULT:None
+  created_at | timestamp with time zone | NULL:YES | DEFAULT:now()
+  is_flagged | boolean | NULL:YES | DEFAULT:false
+  moderation_status | text | NULL:YES | DEFAULT:'pending'::text
+  admin_note | text | NULL:YES | DEFAULT:None
+  CONSTRAINT: reviews_booking_id_fkey - FOREIGN KEY (booking_id) REFERENCES bookings(id)
+  CONSTRAINT: reviews_moderation_status_check - CHECK ((moderation_status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])))
+  CONSTRAINT: reviews_pkey - PRIMARY KEY (id)
+  CONSTRAINT: reviews_rating_check - CHECK (((rating >= 1) AND (rating <= 5)))
+  CONSTRAINT: reviews_traveller_id_fkey - FOREIGN KEY (traveller_id) REFERENCES users(id)
+
+### TABLE: roles
+------------------------------------------------------------
+  id | text | NULL:NO | DEFAULT:None
+  role_name | text | NULL:NO | DEFAULT:None
+  CONSTRAINT: roles_pkey - PRIMARY KEY (id)
+  CONSTRAINT: roles_role_name_key - UNIQUE (role_name)
+
+### TABLE: spatial_ref_sys
+------------------------------------------------------------
+  srid | integer | NULL:NO | DEFAULT:None
+  auth_name | character varying | NULL:YES | DEFAULT:None
+  auth_srid | integer | NULL:YES | DEFAULT:None
+  srtext | character varying | NULL:YES | DEFAULT:None
+  proj4text | character varying | NULL:YES | DEFAULT:None
+  CONSTRAINT: spatial_ref_sys_pkey - PRIMARY KEY (srid)
+  CONSTRAINT: spatial_ref_sys_srid_check - CHECK (((srid > 0) AND (srid <= 998999)))
+
+### TABLE: staff_profiles
+------------------------------------------------------------
+  user_id | text | NULL:NO | DEFAULT:None
+  department | text | NULL:YES | DEFAULT:None
+  employee_id | text | NULL:YES | DEFAULT:None
+  hired_at | timestamp with time zone | NULL:YES | DEFAULT:now()
+  CONSTRAINT: staff_profiles_employee_id_key - UNIQUE (employee_id)
+  CONSTRAINT: staff_profiles_pkey - PRIMARY KEY (user_id)
+  CONSTRAINT: staff_profiles_user_id_fkey - FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+
+### TABLE: system_audit_events
+------------------------------------------------------------
+  id | uuid | NULL:NO | DEFAULT:gen_random_uuid()
+  user_id | text | NULL:YES | DEFAULT:None
+  event_type | character varying | NULL:NO | DEFAULT:None
+  ip_address | character varying | NULL:YES | DEFAULT:None
+  description | text | NULL:YES | DEFAULT:None
+  created_at | timestamp with time zone | NULL:YES | DEFAULT:now()
+  severity | character varying | NULL:YES | DEFAULT:'info'::character varying
+  session_id | text | NULL:YES | DEFAULT:None
+  CONSTRAINT: system_audit_events_pkey - PRIMARY KEY (id)
+  CONSTRAINT: system_audit_events_severity_check - CHECK (((severity)::text = ANY ((ARRAY['info'::character varying, 'warning'::character varying, 'critical'::character varying])::text[])))
+  CONSTRAINT: system_audit_events_user_id_fkey - FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+
+### TABLE: traveller_profiles
+------------------------------------------------------------
+  user_id | character varying | NULL:NO | DEFAULT:None
+  first_name | character varying | NULL:NO | DEFAULT:None
+  last_name | character varying | NULL:NO | DEFAULT:None
+  passport_number | character varying | NULL:YES | DEFAULT:None
+  phone_number | character varying | NULL:YES | DEFAULT:None
+  loyalty_points | integer | NULL:YES | DEFAULT:0
+  traveller_code | character varying | NULL:YES | DEFAULT:('TRV'::text || lpad((nextval('traveller_serial_seq'::regclass))::text, 6, '0'::text))
+  middle_name | character varying | NULL:YES | DEFAULT:None
+  CONSTRAINT: traveller_profiles_pkey - PRIMARY KEY (user_id)
+  CONSTRAINT: traveller_profiles_traveller_code_key - UNIQUE (traveller_code)
+  CONSTRAINT: traveller_profiles_user_id_fkey - FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+
+### TABLE: trip_instances
+------------------------------------------------------------
+  id | character varying | NULL:NO | DEFAULT:None
+  created_at | timestamp with time zone | NULL:NO | DEFAULT:None
+  itinerary_json | oid | NULL:NO | DEFAULT:None
+  status | character varying | NULL:NO | DEFAULT:None
+  traveler_id | character varying | NULL:NO | DEFAULT:None
+  trip_name | character varying | NULL:YES | DEFAULT:None
+  updated_at | timestamp with time zone | NULL:NO | DEFAULT:None
+  CONSTRAINT: trip_instances_pkey - PRIMARY KEY (id)
+
+### TABLE: trip_members
+------------------------------------------------------------
+  id | character varying | NULL:NO | DEFAULT:None
+  created_at | timestamp with time zone | NULL:NO | DEFAULT:now()
+  trip_id | character varying | NULL:YES | DEFAULT:None
+  user_id | character varying | NULL:YES | DEFAULT:None
+  role | character varying | NULL:YES | DEFAULT:None
+  joined_at | timestamp with time zone | NULL:NO | DEFAULT:None
+  CONSTRAINT: trip_members_pkey - PRIMARY KEY (id)
+  CONSTRAINT: trip_members_user_id_fkey - FOREIGN KEY (user_id) REFERENCES users(id)
+
+### TABLE: trip_permissions
+------------------------------------------------------------
+  trip_id | character varying | NULL:NO | DEFAULT:None
+  traveler_id | character varying | NULL:NO | DEFAULT:None
+  permission_type | character varying | NULL:NO | DEFAULT:None
+  CONSTRAINT: trip_permissions_permission_type_check - CHECK (((permission_type)::text = ANY ((ARRAY['OWNER'::character varying, 'VIEWER'::character varying, 'EDITOR'::character varying])::text[])))
+  CONSTRAINT: uq_trip_permissions_trip_id_traveler_id - PRIMARY KEY (traveler_id, trip_id)
+
+### TABLE: trip_share_tokens
+------------------------------------------------------------
+  token | character varying | NULL:NO | DEFAULT:None
+  created_at | timestamp with time zone | NULL:NO | DEFAULT:None
+  expires_at | timestamp with time zone | NULL:NO | DEFAULT:None
+  permission_type | character varying | NULL:NO | DEFAULT:None
+  trip_id | character varying | NULL:NO | DEFAULT:None
+  updated_at | timestamp with time zone | NULL:NO | DEFAULT:None
+  CONSTRAINT: trip_share_tokens_permission_type_check - CHECK (((permission_type)::text = ANY ((ARRAY['OWNER'::character varying, 'VIEWER'::character varying, 'EDITOR'::character varying])::text[])))
+  CONSTRAINT: trip_share_tokens_pkey - PRIMARY KEY (token)
+
+### TABLE: trips
+------------------------------------------------------------
+  id | character varying | NULL:NO | DEFAULT:None
+  created_at | timestamp with time zone | NULL:NO | DEFAULT:now()
+  start_date | date | NULL:YES | DEFAULT:None
+  end_date | date | NULL:YES | DEFAULT:None
+  mode_travel | character varying | NULL:NO | DEFAULT:None
+  destination_id | uuid | NULL:YES | DEFAULT:gen_random_uuid()
+  CONSTRAINT: trips_destination_id_fkey - FOREIGN KEY (destination_id) REFERENCES destinations(id)
+  CONSTRAINT: trips_pkey - PRIMARY KEY (id)
+
+### TABLE: user_preferences
+------------------------------------------------------------
+  user_id | text | NULL:NO | DEFAULT:None
+  preferred_categories | ARRAY | NULL:YES | DEFAULT:None
+  budget_tier | character varying | NULL:YES | DEFAULT:None
+  last_updated_at | timestamp with time zone | NULL:YES | DEFAULT:now()
+  CONSTRAINT: user_preferences_budget_tier_check - CHECK (((budget_tier)::text = ANY ((ARRAY['budget'::character varying, 'mid-range'::character varying, 'luxury'::character varying])::text[])))
+  CONSTRAINT: user_preferences_pkey - PRIMARY KEY (user_id)
+  CONSTRAINT: user_preferences_user_id_fkey - FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+
+### TABLE: users
+------------------------------------------------------------
+  id | text | NULL:NO | DEFAULT:None
+  email | text | NULL:NO | DEFAULT:None
+  password_hash | text | NULL:NO | DEFAULT:None
+  role_id | text | NULL:YES | DEFAULT:None
+  address_id | text | NULL:YES | DEFAULT:None
+  dob | date | NULL:NO | DEFAULT:None
+  created_at | timestamp with time zone | NULL:YES | DEFAULT:now()
+  is_active | boolean | NULL:YES | DEFAULT:true
+  last_login_at | timestamp with time zone | NULL:YES | DEFAULT:None
+  profile_photo_url | text | NULL:YES | DEFAULT:None
+  middle_name | text | NULL:YES | DEFAULT:None
+  CONSTRAINT: users_address_id_key - UNIQUE (address_id)
+  CONSTRAINT: users_email_key - UNIQUE (email)
+  CONSTRAINT: users_pkey - PRIMARY KEY (id)
+  CONSTRAINT: users_role_id_fkey - FOREIGN KEY (role_id) REFERENCES roles(id)
+
+================================================================================
+MONGODB ATLAS SCHEMA
+================================================================================
+Generated: 2026-11-02T01:56:21.663687
+
+Database: TravelPlatform
+
+
+### COLLECTION: notification_templates
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: partner_offerings
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: search_embeddings_logs
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: traveller_journey_events
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: reviews_media
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: traveller_preferences
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: ai_chat_sessions
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: seasonal_price_calendars
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: hydrological_stats
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: infrastructure_nodes
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: destinations
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: disaster_alerts
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: cultural_anthropogenic
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: realtime_events
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: chat_itineraries
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: meteorological_history
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: system_audit_logs
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: geological_profiles
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: ecological_calendars
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: recommendation_cache
+------------------------------------------------------------
+  (Empty collection)
+
+### COLLECTION: itineraries
+------------------------------------------------------------
+  (Empty collection)

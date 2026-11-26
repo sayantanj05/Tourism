@@ -1,0 +1,6 @@
+scenario,candidate_retention,route_success,excluded_count
+0% missing,1.0,1,0
+10% missing,0.9,1,15
+25% missing,0.75,1,37
+50% missing,0.5,1,75
+100% missing,0.0,0,150

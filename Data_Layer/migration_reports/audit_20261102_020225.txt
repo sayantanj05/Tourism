@@ -1,0 +1,58 @@
+================================================================================
+DATABASE AUDIT REPORT
+Generated: 2026-11-02T02:02:19.649463
+================================================================================
+
+## PostgreSQL / PostGIS
+
+PostgreSQL version: PostgreSQL 17.6 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit
+PostGIS version: 3.3 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+
+Spatial-ish columns:
+  addresses.geo_location type=geography nullable=YES
+  destinations.geo_location type=geography nullable=YES
+  geography_columns.f_geography_column type=name nullable=YES
+  geometry_columns.f_geometry_column type=name nullable=YES
+
+geometry_columns:
+
+Constraints in public: 76
+Indexes in public: 58
+
+Tables (28): addresses, bookings, budgets, destination_categories, destination_category_map, destinations, feature_flags, gdpr_deletion_requests, itineraries, itinerary_activities, itinerary_collaborators, itinerary_days, notifications, partner_applications, partner_profiles, reviews, roles, spatial_ref_sys, staff_profiles, system_audit_events, traveller_profiles, trip_instances, trip_members, trip_permissions, trip_share_tokens, trips, user_preferences, users
+
+PostgreSQL connection: SUCCESS
+
+## MongoDB
+
+Database: TravelPlatform
+Collections (21):
+  notification_templates: 0 docs
+  partner_offerings: 0 docs
+  search_embeddings_logs: 0 docs
+  traveller_journey_events: 0 docs
+  reviews_media: 0 docs
+  traveller_preferences: 0 docs
+  ai_chat_sessions: 0 docs
+  seasonal_price_calendars: 0 docs
+  hydrological_stats: 0 docs
+  infrastructure_nodes: 0 docs
+  destinations: 2 docs
+  disaster_alerts: 0 docs
+  cultural_anthropogenic: 0 docs
+  realtime_events: 0 docs
+  chat_itineraries: 0 docs
+  meteorological_history: 0 docs
+  system_audit_logs: 0 docs
+  geological_profiles: 0 docs
+  ecological_calendars: 0 docs
+  recommendation_cache: 0 docs
+  itineraries: 0 docs
+MongoDB connection: SUCCESS
+
+## Findings Classification
+
+SAFE_TO_APPLY: none identified automatically beyond audit; spatial indexes require live inspection.
+REQUIRES_APPROVAL: budgets.trip_id FK (if missing), itinerary representation consolidation, mongo_id purpose.
+INFORMATIONAL: PostGIS version, collection inventories, geo column types.
+BLOCKED: any destructive change.
